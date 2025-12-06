@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Leaf,  Heart, Zap, Truck, CheckCircle } from 'lucide-react';
+import React from 'react';
+import { Leaf, Heart, Zap, Truck, CheckCircle } from 'lucide-react';
 
-// --- TypeScript Interfaces ---
-
+// Types
 interface NavLink {
   name: string;
   href: string;
@@ -12,898 +11,1251 @@ interface Feature {
   icon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>;
   title: string;
   description: string;
-  color: string;
 }
 
-interface Product {
+interface Step {
+  number: string;
+  title: string;
+  description: string;
+}
+
+interface ServiceItem {
+  category: string;
+  items: string[];
+}
+
+interface Area {
   name: string;
   description: string;
-  imagePlaceholder: string;
-  bgColor: string;
 }
 
-// --- Data ---
-
+// Data
 const navLinks: NavLink[] = [
   { name: 'Home', href: '#home' },
-  { name: 'Plans & Pricing', href: '#products' }, // Renamed for subscription focus
-  { name: 'Our Promise', href: '#promise' },
+  { name: 'What We Do', href: '#services' },
+  { name: 'How It Works', href: '#process' },
+  { name: 'Why Us', href: '#why-us' },
+  { name: 'Service Areas', href: '#areas' },
   { name: 'Contact', href: '#contact' },
 ];
 
-// Updated features to align with the subscription, slicing, and delivery model
 const features: Feature[] = [
   {
     icon: Leaf,
-    title: 'Curated Daily Slices',
-    description: 'Enjoy perfectly portioned fruit slices, curated from seasonal varieties for optimal convenience and taste.',
-    color: 'var(--color-green-600)',
-  },
-  {
-    icon: CheckCircle,
-    title: 'Customization Guaranteed',
-    description: 'Fully customize your daily mix, excluding any fruits you don\'t prefer, to ensure every box is perfect for you.',
-    color: 'var(--color-emerald-600)',
+    title: 'Eco-Friendly Recycling',
+    description:
+      'We help you send your scrap to proper recycling units instead of dumping it in landfills, keeping your area cleaner and greener.',
   },
   {
     icon: Truck,
-    title: '7 AM - 9 AM Doorstep Delivery',
-    description: 'Your box of freshness arrives every morning between 7 AM and 9 AM, ready to fuel your day right on time.',
-    color: 'var(--color-blue-600)',
+    title: 'Doorstep Pickup',
+    description:
+      'No need to carry heavy scrap. We come to your location, weigh the material in front of you, and pay on the spot.',
+  },
+  {
+    icon: CheckCircle,
+    title: 'Transparent Weighing & Payment',
+    description:
+      'Digital weighing machine and fair, market-based pricing. You always see weight and rate clearly before payment.',
+  },
+  {
+    icon: Zap,
+    title: 'Quick Response',
+    description:
+      'Book a pickup in a few taps via WhatsApp. We confirm your slot and visit within the promised time window whenever possible.',
+  },
+  {
+    icon: Heart,
+    title: 'Trust & Long-Term Relationships',
+    description:
+      'Your trust is our main asset. Many customers have been selling scrap to us for years because of consistent behavior and honesty.',
   },
 ];
 
-// Updated product categories to reflect subscription tiers/plans
-const productCategories: Product[] = [
-  { name: 'The Solo Starter', description: 'Weekly 5-day plan. Ideal for individuals seeking convenient, healthy breakfast slices.', imagePlaceholder: 'https://placehold.co/400x300/FACC15/000000?text=Weekly+Plan', bgColor: 'var(--color-yellow-50)' },
-  { name: 'The Weekend Warrior', description: 'Weekly 2-day plan (Sat/Sun). Perfect for weekend health boosts or family brunch.', imagePlaceholder: 'https://placehold.co/400x300/F87171/000000?text=Weekend+Plan', bgColor: 'var(--color-red-50)' },
-  { name: 'The Full Month Deluxe', description: 'The best value: 30 days of prepaid, custom-sliced freshness delivered daily.', imagePlaceholder: 'https://placehold.co/400x300/FCD34D/000000?text=Monthly+Plan', bgColor: 'var(--color-amber-50)' },
-  //{ name: 'The Fiber Focus Mix', description: 'A specialized box emphasizing high-fiber fruits like apples, pears, and selected berries.', imagePlaceholder: 'https://placehold.co/400x300/FECACA/000000?text=Fiber+Focus', bgColor: 'var(--color-rose-50)' },
-  //{ name: 'The Hydration Boost', description: 'Focused on high-water content fruits like watermelon, melon, and citrus for peak hydration.', imagePlaceholder: 'https://placehold.co/400x300/BBF7D0/000000?text=Hydration+Mix', bgColor: 'var(--color-teal-50)' },
-  //{ name: 'The Energy Recharge', description: 'Fruit slices designed for pre- or post-workout—quick energy from bananas, grapes, and mangoes.', imagePlaceholder: 'https://placehold.co/400x300/BFDBFE/000000?text=Energy+Boost', bgColor: 'var(--color-sky-50)' },
-  //{ name: 'Custom Mix Builder', description: 'Allows full, granular control over slice selection and quantity for the ultimate personalized box.', imagePlaceholder: 'https://placehold.co/400x300/D1D5DB/000000?text=Customize+Mix', bgColor: 'var(--color-gray-50)' },
-  //{ name: 'Office Bulk Plan', description: 'Discounted plans tailored for businesses, covering 10+ employees with morning delivery.', imagePlaceholder: 'https://placehold.co/400x300/C7D2FE/000000?text=Office+Bulk', bgColor: 'var(--color-indigo-50)' },
-  { name: 'Kids\' Snack Pack', description: 'Safe, easy-to-eat slices (mandarins, grapes, bananas) portioned perfectly for children.', imagePlaceholder: 'https://placehold.co/400x300/F0F9FF/000000?text=Kids+Snacks', bgColor: 'var(--color-blue-50)' },
+const steps: Step[] = [
+  {
+    number: '01',
+    title: 'Send a WhatsApp Message',
+    description:
+      'Click the “Book Pickup on WhatsApp” button, mention your name, area, and what scrap you have (approx. quantity if possible).',
+  },
+  {
+    number: '02',
+    title: 'Confirm Time Slot',
+    description:
+      'We reply with available time slots between 8:00 AM and 9:00 PM. You confirm the best time for you.',
+  },
+  {
+    number: '03',
+    title: 'Doorstep Visit & Weighing',
+    description:
+      'Our person visits your location, checks the scrap, weighs it in front of you using a digital machine, and tells you the rate.',
+  },
+  {
+    number: '04',
+    title: 'Instant Payment & Clean-Up',
+    description:
+      'You receive payment in cash/UPI immediately. We load and take away the scrap, leaving your place clean and clutter-free.',
+  },
 ];
 
-// --- Components ---
+const serviceItems: ServiceItem[] = [
+  {
+    category: 'Metals',
+    items: ['Iron scrap', 'Steel scrap', 'Aluminum', 'Copper wires', 'Old grills & gates', 'Old rods & sheets'],
+  },
+  {
+    category: 'Household Scrap',
+    items: ['Old newspapers & books', 'Magazines', 'Cartons & boxes', 'Plastic bottles & containers'],
+  },
+  {
+    category: 'Appliances & Electronics',
+    items: [
+      'Old fans',
+      'Mixers & grinders',
+      'Washing machines',
+      'Coolers',
+      'TVs (depending on condition)',
+      'Small electronics & wires',
+    ],
+  },
+  {
+    category: 'Office & Commercial',
+    items: [
+      'Bulk paper scrap',
+      'File scrap',
+      'Broken chairs & furniture',
+      'Iron racks',
+      'Shop shutter scrap',
+      'Construction scrap (within limit)',
+    ],
+  },
+];
 
-interface PrebookButtonProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
-    children: React.ReactNode;
-    href: string;
-    target?: string;
-}
+const areas: Area[] = [
+  { name: 'Your Locality 1', description: 'Residential areas, apartments, and independent houses.' },
+  { name: 'Your Locality 2', description: 'Shops, small offices, and commercial complexes.' },
+  { name: 'Nearby Industrial / Market Area', description: 'Small godowns, workshops, and units (as per agreement).' },
+];
 
-const PrebookButton: React.FC<PrebookButtonProps> = ({ children, href, target = '_self' }) => (
-    <a
-      href={href}
-      className="prebook-button"
-      target={target}
-    >
-      {children}
-    </a>
-);
+// Replace this with your uncle’s WhatsApp number
+const WHATSAPP_NUMBER = '919014750626'; // Example: '919876543210'
+const WHATSAPP_PRE_FILLED_TEXT =
+  'Hi, I want to book a scrap pickup. Please check and confirm a time slot.';
 
-const LoadingScreen: React.FC = () => (
-    <div className="loading-screen">
-      <div className="fruit-loader">
-        {/* Using a custom class for styling the icon */}
-        <Leaf className="fruit-leaf" />
-        <div className="fruit-body"></div>
-      </div>
-      <p className="loading-text">Harvesting the freshest data...</p>
-    </div>
-);
+const whatsappLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+  WHATSAPP_PRE_FILLED_TEXT,
+)}`;
 
 const App: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  
-  // NOTE: This is the Google Form URL. Change this placeholder to your actual form link.
-  const PREBOOK_FORM_URL: string = "https://wa.me/9398965934";
-
-  // Simulate loading data
-  useEffect(() => {
-    // Wait 2 seconds to simulate network latency
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 2000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (isLoading) {
-    return (
-      <>
-        <style>{cssStyles}</style>
-        <LoadingScreen />
-      </>
-    );
-  }
-
-  // Main App Content
   return (
-    <div className="min-h-screen font-sans bg-white" id="home">
+    <>
+      {/* Inject custom styles */}
       <style>{cssStyles}</style>
 
-      {/* Header/Navigation Bar */}
-      <header className="sticky-header">
-        <div className="container header-content">
-          {/* Logo */}
-          <div className="logo-container">
-            <a href="#" className="logo-link">
-              <Leaf className="logo-icon" />
-              Swasthfruit
-            </a>
-            {/* Mobile Menu Button */}
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="menu-button"
-              aria-expanded={isMenuOpen}
-              aria-controls="nav-menu"
-            >
-              <svg className="w-6 h-6" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" stroke="currentColor">
-                {isMenuOpen ? (
-                  <path d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-          </div>
+      <div className="app-root">
+        {/* Background gradient */}
+        <div className="bg-gradient" />
 
-          {/* Nav Links */}
-          <nav id="nav-menu" className={`nav-links ${isMenuOpen ? 'nav-links-open' : 'nav-links-closed'}`}>
-            {navLinks.map((link: NavLink) => (
-              <a
-                key={link.name}
-                href={link.href}
-                className="nav-link-item"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                {link.name}
-              </a>
-            ))}
-            <PrebookButton href={PREBOOK_FORM_URL} target="_blank">Pre-Book Your Plan</PrebookButton>
-          </nav>
-        </div>
-      </header>
+        <div className="page-wrapper">
+          {/* Navbar */}
+          <header className="navbar-container">
+            <div className="navbar">
+              <div className="logo">
+                <div className="logo-icon">
+                  <Leaf className="logo-icon-svg" />
+                </div>
+                <div className="logo-text">
+                  <div className="logo-title">Lakshith Enterprise</div>
+                  <div className="logo-subtitle">Scrap & Recycling · Mallapur, Hyderabad</div>
 
-      <main>
-        {/* Hero Section */}
-        <section className="hero-section" id="hero">
-          <div className="container hero-content-wrapper">
-            {/* Text Content */}
-            <div className="hero-text-content">
-              <h1 className="hero-title">
-                Your Daily <span className="text-green">Fruit Slices.</span> Customized. <span className="text-yellow">Prepaid.</span> Delivered.
-              </h1>
-              <p className="hero-subtitle">
-                Swasthfruit is a prepaid subscription service delivering fresh, custom-sliced mixed fruit boxes to your door every morning between 7 AM and 9 AM.
-              </p>
-              <div className="hero-buttons">
-                <PrebookButton href={PREBOOK_FORM_URL} target="_blank">Secure My Priority Plan</PrebookButton>
-                <a href="#products" className="promise-link">
-                  <Heart className="w-5 h-5 mr-2" /> Explore Plans & Pricing
+                </div>
+              </div>
+
+              <nav className="nav-links">
+                {navLinks.map((link) => (
+                  <a key={link.name} href={link.href} className="nav-link">
+                    {link.name}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="nav-cta">
+                <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                  Book Pickup on WhatsApp
                 </a>
               </div>
             </div>
+          </header>
 
-            {/* Catchy Slogan Box (Subscription Summary) */}
-            <div className="hero-slogan-box">
-              <Zap className="hero-slogan-icon" />
-              <p className="hero-slogan-text-small">7 AM - 9 AM Delivery Window</p>
-              <p className="hero-slogan-text-large">Subscription Convenience</p>
-              <p className="hero-slogan-text-small">Prepaid Monthly Plans Available</p>
-            </div>
-          </div>
-        </section>
+          {/* Main content */}
+          <main>
+            {/* Hero */}
+            <section id="home" className="section hero-section">
+              <div className="hero-grid">
+                <div className="hero-left">
+                  <div className="hero-badge">
+                    <span className="hero-badge-dot" />
+                    Trusted local scrap buyer & recycler
+                  </div>
 
-        {/* Feature/Promise Section */}
-        <section className="promise-section" id="promise">
-          <div className="container">
-            <h2 className="section-title">How Your Swasthfruit Subscription Works</h2>
-            <p className="section-subtitle">We focus on freshness, customization, and reliability for your convenience.</p>
+                  <h1 className="hero-title">
+                    Turn your scrap into
+                    <span className="hero-highlight"> instant cash</span> and a cleaner space.
+                  </h1>
 
-            <div className="feature-grid">
-              {features.map((feature: Feature, index: number) => (
-                <div key={index} className="feature-card">
-                  <feature.icon className="feature-icon" style={{ color: feature.color }} strokeWidth={2.5} />
-                  <h3 className="feature-title">{feature.title}</h3>
-                  <p className="feature-description">{feature.description}</p>
+                  <p className="hero-text">
+                    We buy metal, paper, plastic, and household scrap from homes, shops, and small businesses.
+                    Doorstep pickup, transparent weighing, and fair rates — all in one simple WhatsApp message.
+                  </p>
+
+                  <div className="hero-actions">
+                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-primary btn-large">
+                      Book Pickup on WhatsApp
+                    </a>
+                    <a href="#services" className="btn-ghost">
+                      See What We Buy
+                    </a>
+                  </div>
+
+                  <div className="hero-meta">
+                    <div className="meta-item">
+                      <div className="meta-label">Working hours</div>
+                      <div className="meta-value">Every day, 8:00 AM – 9:00 PM</div>
+                    </div>
+                    <div className="meta-divider" />
+                    <div className="meta-item">
+                      <div className="meta-label">Pickup options</div>
+                      <div className="meta-value">Home / Shop / Apartment parking</div>
+                    </div>
+                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
-        {/* Product Showcase Section (Plans) */}
-        <section className="product-section" id="products">
-          <div className="container">
-            <h2 className="section-title">Choose Your Subscription Plan</h2>
-            <p className="section-subtitle">Find the prepaid monthly or bulk plan that matches your convenience and preferences.</p>
+                <div className="hero-right">
+                  <div className="hero-card">
+                    <div className="hero-card-header">
+                      <div>
+                        <div className="hero-card-title">Today’s scrap can clean tomorrow’s city.</div>
+                        <div className="hero-card-subtitle">
+                          Sell scrap regularly, free up space, and support recycling.
+                        </div>
+                      </div>
+                    </div>
 
-            <div className="product-grid">
-              {productCategories.map((product: Product, index: number) => (
-                <div key={index} className="product-card" style={{ backgroundColor: product.bgColor }}>
-                  <img
-                    src={product.imagePlaceholder}
-                    alt={product.name}
-                    className="product-image"
-                    onError={(e: React.SyntheticEvent<HTMLImageElement, Event>) => { 
-                        const target = e.target as HTMLImageElement;
-                        target.onerror = null; 
-                        target.src = "https://placehold.co/400x300/FACC15/000000?text=Plan+Box"; 
-                    }}
-                  />
-                  <div className="product-info">
-                    <h3 className="product-name">{product.name}</h3>
-                    <p className="product-description">{product.description}</p>
-                    <a href={PREBOOK_FORM_URL} target="_blank" className="product-link">
-                      Pre-Book This Plan <Zap className="w-4 h-4 ml-1" />
+                    <div className="hero-card-grid">
+                      <div className="hero-card-block">
+                        <div className="hero-card-label">We buy</div>
+                        <div className="hero-card-tags">
+                          <span className="tag">Iron & Steel</span>
+                          <span className="tag">Aluminum</span>
+                          <span className="tag">Newspaper</span>
+                          <span className="tag">Plastic</span>
+                          <span className="tag">Old Appliances</span>
+                        </div>
+                      </div>
+
+                      <div className="hero-card-block">
+                        <div className="hero-card-label">Service type</div>
+                        <div className="hero-card-points">
+                          <span>• Doorstep pickup</span>
+                          <span>• Digital weighing</span>
+                          <span>• Instant cash/UPI</span>
+                        </div>
+                      </div>
+
+                      <div className="hero-card-block">
+                        <div className="hero-card-label">Typical customers</div>
+                        <div className="hero-card-points">
+                          <span>• Households & flats</span>
+                          <span>• Small shops & offices</span>
+                          <span>• Tuition centers & hostels</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="hero-card-cta">
+                      <span>Send WhatsApp message now</span>
+                      <span className="hero-card-cta-sub">Share your location & scrap type</span>
                     </a>
                   </div>
                 </div>
-              ))}
+              </div>
+            </section>
+
+            {/* What we do */}
+            <section id="services" className="section">
+              <div className="section-header">
+                <h2 className="section-title">What we do</h2>
+                <p className="section-subtitle">
+                  We collect scrap from your doorstep and ensure it reaches proper recycling channels,
+                  so you earn money while helping the environment.
+                </p>
+              </div>
+
+              <div className="cards-grid">
+                {serviceItems.map((group) => (
+                  <div key={group.category} className="card">
+                    <div className="card-header">
+                      <h3 className="card-title">{group.category}</h3>
+                    </div>
+                    <ul className="card-list">
+                      {group.items.map((item) => (
+                        <li key={item} className="card-list-item">
+                          <span className="card-bullet" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* How it works */}
+            <section id="process" className="section section-muted">
+              <div className="section-header">
+                <h2 className="section-title">How the pickup process works</h2>
+                <p className="section-subtitle">
+                  Simple 4-step process designed to save your time and avoid confusion.
+                  Perfect for busy families, shop owners, and offices.
+                </p>
+              </div>
+
+              <div className="steps-grid">
+                {steps.map((step) => (
+                  <div key={step.number} className="step-card">
+                    <div className="step-number">{step.number}</div>
+                    <div className="step-content">
+                      <h3 className="step-title">{step.title}</h3>
+                      <p className="step-description">{step.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Why choose us */}
+            <section id="why-us" className="section">
+              <div className="section-header">
+                <h2 className="section-title">Why regular customers prefer us</h2>
+                <p className="section-subtitle">
+                  Scrap selling should not feel like a fight every time about weight and price.
+                  We focus on clarity, respect, and long-term trust.
+                </p>
+              </div>
+
+              <div className="cards-grid">
+                {features.map((feature) => (
+                  <div key={feature.title} className="card feature-card">
+                    <div className="feature-icon-wrapper">
+                      <feature.icon className="feature-icon" />
+                    </div>
+                    <h3 className="card-title">{feature.title}</h3>
+                    <p className="card-text">{feature.description}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Service areas */}
+            <section id="areas" className="section section-muted">
+              <div className="section-header">
+                <h2 className="section-title">Service areas</h2>
+                <p className="section-subtitle">
+                  We mainly serve nearby localities around the shop. For bulk scrap or special requests,
+                  you can still message us on WhatsApp.
+                </p>
+              </div>
+
+              <div className="areas-grid">
+                {areas.map((area) => (
+                  <div key={area.name} className="area-card">
+                    <div className="area-name">{area.name}</div>
+                    <div className="area-description">{area.description}</div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Contact / footer CTA */}
+            <section id="contact" className="section">
+              <div className="contact-grid">
+                <div className="contact-left">
+                  <h2 className="section-title">Ready to clear your scrap?</h2>
+                  <p className="section-subtitle">
+                    Send us a WhatsApp message with your location and a photo of the scrap if possible.
+                    We will reply with the next available slot.
+                  </p>
+
+                  <div className="contact-items">
+                    <div className="contact-item">
+                      <div className="contact-label">WhatsApp / Call</div>
+                      <div className="contact-value">
+                        {/* Replace with actual phone number */}
+                        +91-9014750626
+                      </div>
+                    </div>
+
+                    <div className="contact-item">
+                      <div className="contact-label">Shop Timings</div>
+                      <div className="contact-value">8:00 AM to 9:00 PM, all days</div>
+                    </div>
+
+                    <div className="contact-item">
+  <div className="contact-label">Shop Address</div>
+  <div className="contact-value">
+    Lakshith Enterprise,
+    <br />
+    Annapurna Colony,
+    <br />
+    Near May Flower Park Apartments,
+    <br />
+    Mallapur, Hyderabad – 500076
+  </div>
+</div>
+                  </div>
+
+                  <div className="contact-actions">
+                    <a href={whatsappLink} target="_blank" rel="noopener noreferrer" className="btn-primary btn-large">
+                      Book pickup on WhatsApp
+                    </a>
+                    <a href="tel:+91XXXXXXXXXX" className="btn-ghost">
+                      Call directly
+                    </a>
+                  </div>
+                </div>
+
+                <div className="contact-right">
+                  <div className="contact-note-card">
+                    <h3 className="contact-note-title">Before you message</h3>
+                    <ul className="contact-note-list">
+                      <li>Tell us your name and exact location (Google Maps link helps).</li>
+                      <li>Mention what scrap you have (iron, newspaper, plastic, appliances, etc.).</li>
+                      <li>If it is a bulk or shop/office clearance, mention that clearly.</li>
+                      <li>We try our best to match your preferred timing on the same day or next day.</li>
+                    </ul>
+
+                    <p className="contact-note-footer">
+                      Even if the scrap is small, do not hesitate to message.
+                      Regular small scrap from homes is also welcome.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </main>
+
+          {/* Footer */}
+          <footer className="footer">
+            <div className="footer-content">
+              <div className="footer-left">
+                <span className="footer-brand">Lakshith Enterprise</span>
+                <span className="footer-separator">•</span>
+                <span className="footer-text">Helping your home stay clean and clutter-free.</span>
+              </div>
+              <div className="footer-right">
+                <span className="footer-text">Open daily · 8:00 AM – 9:00 PM</span>
+              </div>
             </div>
-          </div>
-        </section>
-
-        {/* Call to Action Section (Pre-booking CTA) */}
-        <section className="prebook-cta-section" id="prebook-cta">
-          <div className="container">
-            <div className="prebook-cta-card">
-              <h2 className="cta-title">Ready to Start Your Healthier Mornings?</h2>
-              <p className="cta-subtitle">
-                Join our priority pre-booking list now to secure your spot and receive an exclusive launch discount on your first prepaid month.
-              </p>
-              <PrebookButton href={PREBOOK_FORM_URL} target="_blank">Secure My Spot</PrebookButton>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* Footer */}
-      <footer className="main-footer" id="contact">
-        <div className="container footer-grid">
-          {/* Logo/Mission */}
-          <div className="footer-col">
-            <a href="#" className="logo-link footer-logo-link">
-              <Leaf className="logo-icon w-6 h-6 mr-2 text-green-500" />
-              Swasthfruit
-            </a>
-            <p className="footer-mission">Nourishing lives with the best nature has to offer. Freshness guaranteed. Subscription based.</p>
-          </div>
-
-          {/* Quick Links */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Quick Links</h4>
-            <ul className="footer-list">
-              <li><a href="#products" className="footer-link-item">View Subscription Plans</a></li>
-              <li><a href="#promise" className="footer-link-item">Delivery & Customization</a></li>
-              <li><a href="#" className="footer-link-item">Careers</a></li>
-            </ul>
-          </div>
-
-          {/* Support */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Support</h4>
-            <ul className="footer-list">
-            <li><a href="#" className="footer-link-item">FAQ</a></li>
-              <li><a href="#" className="footer-link-item">Prepaid Policy</a></li>
-              <li><a href="#" className="footer-link-item">Cancel/Pause Plan</a></li>
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div className="footer-col">
-            <h4 className="footer-heading">Get in Touch</h4>
-            <p className="footer-contact">Email: <a href="mailto:swasthfruit@gmail.com" className="footer-link-item">swasthfruit@gmail.com</a></p>
-            <div className="footer-social-links">
-              {/* Dummy SVG Icons for Socials */}
-              <a href="#" className="footer-social-link"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M14 10h-2v4h2v2h-2v2h-2v-4h-2v-2h2v-4h2z"/><path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm-2 18h-2v-2h2v2zm0-4h-2v-4h2v4zm4 4h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg></a>
-              <a href="#" className="footer-social-link"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19h-2v-4h2v4zm4 0h-2v-4h2v4zm4 0h-2v-4h2v4zm4-16h-2v2h2v-2zm-4 0h-2v2h2v-2zm-4 0h-2v2h2v-2zm-4 0h-2v2h2v-2zm-4 0h-2v2h2v-2zm0 4h-2v2h2v-2zm0 4h-2v2h2v-2zm0 4h-2v2h2v-2zm0 4h-2v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm0-4h-2v2h2v-2zm0-4h-2v2h2v-2zm0-4h-2v2h2v-2z"/></svg></a>
-            </div>
-          </div>
+          </footer>
         </div>
-
-        <div className="footer-bottom-text">
-          &copy; {new Date().getFullYear()} Swasthfruit. All rights reserved.
-        </div>
-      </footer>
-    </div>
+      </div>
+    </>
   );
 };
 
-// --- Custom CSS Styles (Updated) ---
-
-const cssStyles: string = `
-  /* Tailwind-like variables for easy color changes */
+// Custom CSS injected into the page
+const cssStyles = `
   :root {
-    --color-green-50: #F0FDF4;
-    --color-green-600: #10B981;
-    --color-green-700: #047857;
-    --color-yellow-600: #D97706;
-    --color-yellow-50: #FFFDEB;
-    --color-amber-50: #FFFBEB;
-    --color-red-50: #FEF2F2;
-    --color-emerald-600: #059669;
-    --color-blue-600: #2563EB;
-    --color-gray-800: #1F2937;
-    --color-gray-50: #F9FAFB;
-    --color-gray-100: #F3F4F6;
-    --color-gray-900: #111827;
+    --color-bg: #020617;
+    --color-bg-soft: #020617;
+    --color-surface: rgba(15, 23, 42, 0.9);
+    --color-surface-soft: rgba(15, 23, 42, 0.7);
+    --color-border: rgba(148, 163, 184, 0.3);
+    --color-border-soft: rgba(148, 163, 184, 0.25);
 
-    --color-rose-50: #FFF1F2;
-    --color-teal-50: #F0FDFA;
-    --color-sky-50: #F0F9FF;
-    --color-indigo-50: #EEF2FF;
+    --color-primary: #22c55e;
+    --color-primary-soft: rgba(34, 197, 94, 0.15);
+    --color-primary-strong: #16a34a;
+
+    --color-text-main: #e5e7eb;
+    --color-text-soft: #9ca3af;
+    --color-text-muted: #6b7280;
+    --color-text-strong: #f9fafb;
+
+    --shadow-soft: 0 18px 60px rgba(15, 23, 42, 0.9);
+    --radius-xl: 1.75rem;
+    --radius-lg: 1.25rem;
+    --radius-md: 0.9rem;
+
+    --section-max-width: 1120px;
+    --section-padding-x: 1.5rem;
+    --section-padding-y: 4.5rem;
   }
 
-  /* Global smooth scroll */
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+      "Segoe UI", sans-serif;
+    background: radial-gradient(circle at top left, #0f172a, #020617);
+    color: var(--color-text-main);
+    -webkit-font-smoothing: antialiased;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
-  /* Base & Utilities */
-  .container {
-    max-width: 1280px;
-    padding-left: 1rem;
-    padding-right: 1rem;
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .section-title {
-    font-size: 2.25rem; /* 3xl */
-    font-weight: 700;
-    text-align: center;
-    color: var(--color-gray-800);
-    margin-bottom: 0.5rem;
-  }
-  .section-subtitle {
-    font-size: 1.25rem; /* xl */
-    text-align: center;
-    color: #6B7280; /* Gray-500 */
-    margin-bottom: 3rem;
-  }
-  .text-green {
-    color: var(--color-green-600);
-  }
-  .text-yellow {
-    color: var(--color-yellow-600);
+  .app-root {
+    min-height: 100vh;
+    background: radial-gradient(circle at top left, #0b1120, #020617);
+    color: var(--color-text-main);
+    position: relative;
+    overflow-x: hidden;
   }
 
-  /* --- Pre-Booking Button --- */
-  .prebook-button {
-    display: inline-block;
-    padding: 0.75rem 2rem;
-    font-size: 1.125rem; /* lg */
-    font-weight: 700;
-    color: white;
-    background-color: var(--color-green-600);
-    border-radius: 9999px; /* rounded-full */
-    box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.4), 0 4px 6px -2px rgba(16, 185, 129, 0.2);
-    transition: transform 0.3s, background-color 0.3s;
-    text-decoration: none;
-  }
-  .prebook-button:hover {
-    background-color: var(--color-green-700);
-    transform: scale(1.05);
-  }
-  .prebook-button:active {
-    transform: scale(0.98);
+  .bg-gradient {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at top left, rgba(34, 197, 94, 0.15), transparent 60%),
+      radial-gradient(circle at top right, rgba(56, 189, 248, 0.18), transparent 60%),
+      radial-gradient(circle at bottom, rgba(34, 197, 94, 0.1), transparent 60%);
+    z-index: -1;
+    opacity: 0.85;
   }
 
-  /* --- Header --- */
-  .sticky-header {
+  .page-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 5rem;
+  }
+
+  .navbar-container {
     position: sticky;
     top: 0;
-    z-index: 40;
-    background-color: white;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+    z-index: 50;
+    padding-bottom: 1.25rem;
+    backdrop-filter: blur(24px);
   }
-  .header-content {
-    padding-top: 1rem;
-    padding-bottom: 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  .logo-container {
+
+  .navbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    width: 100%;
+    gap: 1.25rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: linear-gradient(
+      120deg,
+      rgba(15, 23, 42, 0.9),
+      rgba(15, 23, 42, 0.96)
+    );
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow:
+      0 22px 60px rgba(15, 23, 42, 0.95),
+      0 0 0 1px rgba(248, 250, 252, 0.05);
   }
-  .logo-link {
+
+  .logo {
     display: flex;
     align-items: center;
-    font-size: 1.875rem;
-    font-weight: 800;
-    color: var(--color-green-700);
-    text-decoration: none;
+    gap: 0.75rem;
   }
+
   .logo-icon {
-    width: 2rem;
-    height: 2rem;
-    margin-right: 0.5rem;
-    color: var(--color-green-600);
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 20% 0%, #22c55e, #16a34a);
+    
   }
-  .menu-button {
-    color: #6B7280;
-    outline: none;
+
+  .logo-icon-svg {
+    width: 1.3rem;
+    height: 1.3rem;
+    color: white;
   }
-  .menu-button:hover {
-    color: var(--color-green-600);
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
   }
-  @media (min-width: 768px) {
-    .logo-container {
-      width: auto;
-    }
-    .menu-button {
-      display: none;
-    }
+
+  .logo-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-text-strong);
+  }
+
+  .logo-subtitle {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
   }
 
   .nav-links {
     display: flex;
-    flex-direction: column;
-    margin-top: 1rem;
-    padding-bottom: 0.5rem;
-    width: 100%;
-    transition: max-height 0.3s ease-in-out, opacity 0.3s;
-    overflow: hidden;
-  }
-  .nav-links-closed {
-    max-height: 0;
-    opacity: 0;
-  }
-  .nav-links-open {
-    max-height: 300px; /* Sufficient height for all links */
-    opacity: 1;
-  }
-  @media (min-width: 768px) {
-    .nav-links {
-      flex-direction: row;
-      margin-top: 0;
-      width: auto;
-      max-height: none !important;
-      opacity: 1 !important;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 2rem;
-    }
-  }
-  .nav-link-item {
-    display: block;
-    padding: 0.5rem 0;
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: #4B5563; /* Gray-600 */
-    transition: color 0.15s, border-bottom 0.15s;
-    text-decoration: none;
-  }
-  .nav-link-item:hover {
-    color: var(--color-green-600);
-    border-bottom: 2px solid var(--color-green-600);
-    padding-bottom: 0.25rem;
-  }
-  @media (min-width: 768px) {
-    .nav-link-item {
-        padding: 0;
-    }
-  }
-
-  /* --- Hero Section --- */
-  .hero-section {
-    padding: 4rem 0;
-    background-color: var(--color-green-50);
-  }
-  .hero-content-wrapper {
-    display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-  }
-  @media (min-width: 1024px) {
-    .hero-content-wrapper {
-      flex-direction: row;
-    }
-  }
-  .hero-text-content {
-    order: 2;
-    width: 100%;
-    margin-bottom: 2.5rem;
-  }
-  @media (min-width: 1024px) {
-    .hero-text-content {
-      order: 1;
-      width: 50%;
-      margin-bottom: 0;
-    }
-  }
-  .hero-title {
-    font-size: 3rem;
-    font-weight: 800;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    color: var(--color-gray-900);
-  }
-  @media (min-width: 768px) {
-    .hero-title {
-      font-size: 4.5rem;
-    }
-  }
-  .hero-subtitle {
-    margin-top: 1.5rem;
-    margin-bottom: 2.5rem;
-    font-size: 1.25rem;
-    color: #4B5563; /* Gray-600 */
-  }
-  @media (min-width: 768px) {
-    .hero-subtitle {
-      font-size: 1.5rem;
-    }
-  }
-  .hero-buttons {
-    display: flex;
-    flex-direction: column;
     gap: 1rem;
+    font-size: 0.84rem;
   }
-  @media (min-width: 640px) {
-    .hero-buttons {
-      flex-direction: row;
-    }
-  }
-  .promise-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.75rem 2rem;
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: var(--color-green-600);
-    background-color: white;
-    border: 2px solid var(--color-green-600);
-    border-radius: 9999px;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    transition: background-color 0.3s, box-shadow 0.3s;
+
+  .nav-link {
+    position: relative;
+    color: var(--color-text-soft);
     text-decoration: none;
-  }
-  .promise-link:hover {
-    background-color: var(--color-green-50);
-    box-shadow: 0 20px 25px -5px rgba(16, 185, 129, 0.2);
+    padding: 0.35rem 0.6rem;
+    border-radius: 999px;
+    transition:
+      color 0.18s ease,
+      background 0.18s ease;
   }
 
-  /* --- Hero Slogan Box (Replaces Image) --- */
-  .hero-slogan-box {
-    order: 1;
-    margin-bottom: 2.5rem;
-    width: 100%;
-    padding: 2rem;
+  .nav-link:hover {
+    color: var(--color-text-strong);
+    background: rgba(148, 163, 184, 0.15);
+  }
+
+  .nav-cta {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    text-align: center;
-    min-height: 300px;
-    background-color: var(--color-green-700); /* Darker green background */
-    border-radius: 1.5rem;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-    transition: transform 0.5s, box-shadow 0.5s;
-  }
-  @media (min-width: 1024px) {
-    .hero-slogan-box {
-      order: 2;
-      width: 41.666667%; /* lg:w-5/12 */
-      margin-bottom: 0;
-      min-height: 400px;
-      padding: 3rem;
-    }
-  }
-  .hero-slogan-icon {
-    width: 3rem;
-    height: 3rem;
-    color: var(--color-green-50); /* Very light green/off-white */
-    margin-bottom: 1rem;
-  }
-  .hero-slogan-text-small {
-    font-size: 1.5rem;
-    font-weight: 500;
-    color: #E5E7EB; /* Light gray */
-    line-height: 1.3;
-  }
-  .hero-slogan-text-large {
-    font-size: 3rem;
-    font-weight: 800;
-    color: white;
-    line-height: 1.2;
-    margin: 0.5rem 0;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-  }
-  @media (min-width: 768px) {
-    .hero-slogan-text-large {
-      font-size: 4rem;
-    }
   }
 
-  /* --- Feature Section --- */
-  .promise-section {
-    padding: 4rem 0;
-    background-color: white;
-  }
-  @media (min-width: 768px) {
-    .promise-section {
-      padding: 6rem 0;
-    }
-  }
-  .feature-grid {
-    display: grid;
-    gap: 2.5rem;
-  }
-  @media (min-width: 768px) {
-    .feature-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .feature-card {
-    padding: 2rem;
-    background-color: var(--color-gray-50);
-    border-radius: 1rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    border: 1px solid var(--color-gray-100);
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-  .feature-card:hover {
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    transform: scale(1.03);
-  }
-  .feature-icon {
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 1rem;
-  }
-  .feature-title {
-    margin-bottom: 0.75rem;
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: var(--color-gray-900);
-  }
-  .feature-description {
-    color: #4B5563; /* Gray-600 */
-  }
-
-  /* --- Product Section --- */
-  .product-section {
-    padding: 4rem 0;
-    background-color: var(--color-green-50);
-  }
-  @media (min-width: 768px) {
-    .product-section {
-      padding: 6rem 0;
-    }
-  }
-  .product-grid {
-    display: grid;
-    gap: 2rem;
-  }
-  @media (min-width: 768px) {
-    .product-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  .product-card {
-    overflow: hidden;
-    border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-  .product-card:hover {
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-    transform: scale(1.03);
-  }
-  .product-image {
-    object-fit: cover;
-    width: 100%;
-    height: 16rem; /* h-64 */
-  }
-  .product-info {
-    padding: 1.5rem;
-  }
-  .product-name {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--color-gray-800);
-  }
-  .product-description {
-    margin-top: 0.5rem;
-    color: #4B5563; /* Gray-600 */
-  }
-  .product-link {
+  .btn-primary {
     display: inline-flex;
     align-items: center;
-    margin-top: 1rem;
-    color: var(--color-green-600);
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.55rem 1.1rem;
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #0b1120;
+    font-size: 0.82rem;
     font-weight: 600;
-    transition: color 0.15s;
     text-decoration: none;
-  }
-  .product-link:hover {
-    color: var(--color-green-700);
+    border: 1px solid rgba(21, 128, 61, 0.9);
+    
+    transition:
+      transform 0.16s ease,
+      box-shadow 0.16s ease,
+      filter 0.16s ease;
+    white-space: nowrap;
   }
 
-  /* --- CTA Section --- */
-  .prebook-cta-section {
-    padding: 4rem 0;
-    background-color: white;
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+    box-shadow:
+      0 18px 55px rgba(22, 163, 74, 0.75),
+      0 0 0 1px rgba(248, 250, 252, 0.18);
   }
-  @media (min-width: 768px) {
-    .prebook-cta-section {
-      padding: 6rem 0;
-    }
+
+  .btn-large {
+    padding: 0.8rem 1.7rem;
+    font-size: 0.9rem;
   }
-  .prebook-cta-card {
-    padding: 2.5rem;
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 0.75rem 1.35rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(15, 23, 42, 0.7);
+    color: var(--color-text-main);
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background 0.18s ease,
+      border-color 0.18s ease,
+      transform 0.16s ease;
+  }
+
+  .btn-ghost:hover {
+    background: rgba(30, 64, 175, 0.55);
+    border-color: rgba(129, 140, 248, 0.7);
+    transform: translateY(-1px);
+  }
+
+  .section {
+    max-width: var(--section-max-width);
+    margin: 0 auto;
+    padding: var(--section-padding-y) var(--section-padding-x);
+  }
+
+  .section-muted {
+    background: linear-gradient(
+      135deg,
+      rgba(15, 23, 42, 0.94),
+      rgba(15, 23, 42, 0.98)
+    );
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 24px 70px rgba(15, 23, 42, 0.95);
+  }
+
+  .section-header {
+    max-width: 720px;
+    margin: 0 auto 2.75rem;
     text-align: center;
-    background-color: var(--color-yellow-50);
-    border-radius: 1.5rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-    border: 4px solid #FDE68A; /* yellow-200 */
-  }
-  .cta-title {
-    font-size: 2.25rem;
-    font-weight: 800;
-    color: var(--color-gray-900);
-  }
-  @media (min-width: 768px) {
-    .cta-title {
-      font-size: 3rem;
-    }
-  }
-  .cta-subtitle {
-    margin-top: 1rem;
-    margin-bottom: 2rem;
-    font-size: 1.25rem;
-    color: #374151; /* Gray-700 */
   }
 
-  /* --- Footer --- */
-  .main-footer {
-    padding-top: 2.5rem;
-    padding-bottom: 2.5rem;
-    background-color: var(--color-gray-800);
-    color: white;
+  .section-title {
+    font-size: 1.85rem;
+    letter-spacing: 0.02em;
+    margin-bottom: 0.6rem;
+    color: var(--color-text-strong);
   }
-  .footer-grid {
+
+  .section-subtitle {
+    font-size: 0.95rem;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+
+  .hero-section {
+    padding-top: 2.8rem;
+  }
+
+  .hero-grid {
     display: grid;
-    gap: 2rem;
-  }
-  @media (min-width: 768px) {
-    .footer-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .footer-col {
-    /* Base for column */
-  }
-  .footer-logo-link {
-    color: white;
-  }
-  .footer-mission {
-    margin-top: 0.75rem;
-    color: #9CA3AF; /* Gray-400 */
-  }
-  .footer-heading {
-    margin-bottom: 1rem;
-    font-size: 1.25rem;
-    font-weight: 600;
-    color: white;
-  }
-  .footer-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    line-height: 1.75;
-  }
-  .footer-link-item {
-    color: #9CA3AF;
-    text-decoration: none;
-    transition: color 0.15s;
-  }
-  .footer-link-item:hover {
-    color: var(--color-green-600);
-  }
-  .footer-contact {
-    color: #9CA3AF;
-  }
-  .footer-social-links {
-    display: flex;
-    margin-top: 1rem;
-    gap: 1rem;
-  }
-  .footer-social-link {
-    color: #9CA3AF;
-    transition: color 0.15s;
-  }
-  .footer-social-link:hover {
-    color: var(--color-green-600);
-  }
-  .footer-bottom-text {
-    padding-top: 2rem;
-    margin-top: 2rem;
-    font-size: 0.875rem;
-    text-align: center;
-    border-top: 1px solid #4B5563; /* Gray-700 */
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+    gap: 2.6rem;
+    align-items: stretch;
   }
 
-  /* ---------------------- */
-  /* --- Loading Screen --- */
-  /* ---------------------- */
-
-  .loading-screen {
+  .hero-left {
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 1.6rem;
+  }
+
+  .hero-badge {
+    display: inline-flex;
     align-items: center;
-    height: 100vh;
-    background-color: var(--color-green-50);
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    z-index: 1000;
+    gap: 0.45rem;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    color: var(--color-text-soft);
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.45), rgba(15, 23, 42, 0.9));
   }
 
-  .fruit-loader {
-    position: relative;
-    width: 5rem;
-    height: 5rem;
-    margin-bottom: 1.5rem;
+  .hero-badge-dot {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 999px;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.35);
   }
 
-  .fruit-body {
-    width: 100%;
-    height: 100%;
-    /* Changed color to green for branding consistency */
-    background-color: var(--color-green-600); 
-    border-radius: 50%;
-    box-shadow: inset 0 -5px 10px rgba(0,0,0,0.2);
-    animation: bounce 1.2s infinite ease-in-out alternate;
+  .hero-title {
+    font-size: 2.4rem;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    margin: 0;
+    color: var(--color-text-strong);
   }
 
-  .fruit-leaf {
-    position: absolute;
-    top: -0.5rem;
-    left: 50%;
-    transform: translateX(-50%) rotate(10deg);
-    color: var(--color-green-700); /* Darker green for leaf */
-    width: 1.5rem;
-    height: 1.5rem;
-    animation: sway 1.2s infinite ease-in-out alternate;
+  .hero-highlight {
+    color: #22c55e;
   }
 
-  .loading-text {
-    font-size: 1.25rem;
+  .hero-text {
+    font-size: 0.95rem;
+    color: var(--color-text-soft);
+    line-height: 1.7;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: radial-gradient(circle at left, rgba(34, 197, 94, 0.12), rgba(15, 23, 42, 0.9));
+  }
+
+  .meta-item {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .meta-label {
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .meta-value {
+    font-size: 0.88rem;
+    color: var(--color-text-main);
     font-weight: 500;
-    color: var(--color-green-700);
-    animation: pulse 2s infinite;
   }
 
-  @keyframes bounce {
-    0% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-1rem) scale(1.05); }
-    100% { transform: translateY(0) scale(1); }
+  .meta-divider {
+    width: 1px;
+    height: 2.2rem;
+    background: rgba(148, 163, 184, 0.4);
   }
 
-  @keyframes sway {
-    0% { transform: translateX(-50%) rotate(10deg); }
-    100% { transform: translateX(-50%) rotate(-10deg); }
+  .hero-right {
+    display: flex;
+    align-items: stretch;
   }
 
-  @keyframes pulse {
-    0% { opacity: 0.7; }
-    50% { opacity: 1; }
-    100% { opacity: 0.7; }
+  .hero-card {
+    flex: 1;
+    border-radius: var(--radius-xl);
+    background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.2), rgba(15, 23, 42, 0.98));
+    border: 1px solid rgba(148, 163, 184, 0.45);
+    box-shadow: var(--shadow-soft);
+    padding: 1.6rem 1.5rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.4rem;
   }
+
+  .hero-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .hero-card-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+    margin-bottom: 0.25rem;
+  }
+
+  .hero-card-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-text-soft);
+  }
+
+  .hero-card-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .hero-card-block {
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: rgba(15, 23, 42, 0.8);
+    padding: 0.75rem 0.8rem;
+  }
+
+  .hero-card-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--color-text-muted);
+    margin-bottom: 0.35rem;
+  }
+
+  .hero-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .tag {
+    font-size: 0.75rem;
+    padding: 0.28rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.5);
+  }
+
+  .hero-card-points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    font-size: 0.82rem;
+    color: var(--color-text-soft);
+  }
+
+  .hero-card-cta {
+    margin-top: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    border-radius: 1rem;
+    padding: 0.8rem 0.9rem;
+    background: radial-gradient(circle at left, rgba(34, 197, 94, 0.22), rgba(15, 23, 42, 0.95));
+    border: 1px solid rgba(34, 197, 94, 0.75);
+    color: var(--color-text-strong);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  .hero-card-cta-sub {
+    font-size: 0.78rem;
+    color: var(--color-text-soft);
+    margin-top: 0.15rem;
+  }
+
+  .hero-card-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 50px rgba(22, 163, 74, 0.7);
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .card {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: linear-gradient(
+      135deg,
+      rgba(15, 23, 42, 0.93),
+      rgba(15, 23, 42, 0.98)
+    );
+    padding: 1.1rem 1.1rem 1rem;
+    box-shadow: 0 18px 55px rgba(15, 23, 42, 0.95);
+  }
+
+  .card-header {
+    margin-bottom: 0.65rem;
+  }
+
+  .card-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+
+  .card-text {
+    font-size: 0.88rem;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+
+  .card-list {
+    list-style: none;
+    padding: 0;
+    margin: 0.3rem 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+  }
+
+  .card-list-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    color: var(--color-text-soft);
+  }
+
+  .card-bullet {
+    width: 0.3rem;
+    height: 0.3rem;
+    margin-top: 0.35rem;
+    border-radius: 999px;
+    background: #22c55e;
+  }
+
+  .feature-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .feature-icon-wrapper {
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.6);
+  }
+
+  .feature-icon {
+    width: 1.2rem;
+    height: 1.2rem;
+    color: #22c55e;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+
+  .step-card {
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.96);
+    padding: 0.9rem 0.9rem 0.85rem;
+    display: flex;
+    gap: 0.7rem;
+  }
+
+  .step-number {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #22c55e;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    padding-top: 0.2rem;
+  }
+
+  .step-title {
+    font-size: 0.95rem;
+    margin: 0 0 0.2rem;
+    color: var(--color-text-strong);
+  }
+
+  .step-description {
+    font-size: 0.84rem;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+
+  .areas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.2rem;
+  }
+
+  .area-card {
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: rgba(15, 23, 42, 0.96);
+    padding: 0.8rem 0.9rem;
+  }
+
+  .area-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+    color: var(--color-text-strong);
+  }
+
+  .area-description {
+    font-size: 0.85rem;
+    color: var(--color-text-soft);
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 1.8rem;
+    padding: 1.5rem 1.4rem;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(148, 163, 184, 0.4);
+    background: radial-gradient(circle at left, rgba(34, 197, 94, 0.14), rgba(15, 23, 42, 0.96));
+    box-shadow: 0 22px 60px rgba(15, 23, 42, 0.95);
+  }
+
+  .contact-left {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+  }
+
+  .contact-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .contact-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .contact-label {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+  }
+
+  .contact-value {
+    font-size: 0.9rem;
+    color: var(--color-text-main);
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+
+  .contact-right {
+    display: flex;
+  }
+
+  .contact-note-card {
+    border-radius: var(--radius-lg);
+    border: 1px dashed rgba(148, 163, 184, 0.55);
+    background: rgba(15, 23, 42, 0.96);
+    padding: 1rem 0.9rem 0.9rem;
+  }
+
+  .contact-note-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+    color: var(--color-text-strong);
+  }
+
+  .contact-note-list {
+    margin: 0 0 0.5rem;
+    padding-left: 1rem;
+    font-size: 0.85rem;
+    color: var(--color-text-soft);
+  }
+
+  .contact-note-footer {
+    font-size: 0.82rem;
+    color: var(--color-text-muted);
+  }
+
+  .footer {
+    padding-top: 2.5rem;
+  }
+
+  .footer-content {
+    border-top: 1px solid rgba(148, 163, 184, 0.4);
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+  }
+
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .footer-right {
+    display: flex;
+    align-items: center;
+  }
+
+  .footer-brand {
+    color: var(--color-text-main);
+    font-weight: 500;
+  }
+
+  .footer-separator {
+    opacity: 0.5;
+  }
+
+  @media (max-width: 960px) {
+    .navbar {
+      border-radius: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: none;
+    }
+
+    .hero-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hero-section {
+      padding-top: 2rem;
+    }
+
+    .cards-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .steps-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .areas-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .contact-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+  .page-wrapper {
+    padding-inline: 0.6rem;
+  }
+
+  .navbar {
+    padding-inline: 0.75rem;
+  }
+
+  .hero-title {
+    font-size: 1.9rem;
+  }
+
+  /* Make the working-hours pill look clean on mobile */
+  .hero-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border-radius: 1.2rem;
+  }
+
+  .meta-divider {
+    display: none;
+  }
+
+  .steps-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .areas-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .section {
+    padding-inline: 1.1rem;
+  }
+}
+  
+
 `;
 
 export default App;
